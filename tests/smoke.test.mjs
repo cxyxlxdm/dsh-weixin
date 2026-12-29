@@ -63,3 +63,24 @@ test('Deduper forgets keys after the window', async () => {
   await new Promise(resolve => setTimeout(resolve, 5))
   assert.equal(expiring.duplicate('k'), false)
 })
+
+test('desktop account fallback respects explicit home and account selection', async t => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { discoverAccount } = await import('../lib/account.js')
+  const home = await mkdtemp(join(tmpdir(), 'weixin-test-'))
+  const original = process.env
+  t.after(async () => {
+    process.env = original
+    await rm(home, { recursive: true, force: true })
+  })
+  process.env = { HOME: home, USERPROFILE: home, DSH_HOME: join(home, 'custom') }
+  const dir = join(process.env.DSH_HOME, 'hermes-data', 'weixin', 'accounts')
+  await mkdir(dir, { recursive: true })
+  await writeFile(join(dir, 'bot.json'), JSON.stringify({ token: 'test' }))
+  assert.equal((await discoverAccount())?.account_id, 'bot')
+  assert.equal(await discoverAccount('missing'), undefined)
+  process.env.HERMES_HOME = join(home, 'other')
+  assert.equal(await discoverAccount(), undefined)
+})

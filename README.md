@@ -20,22 +20,18 @@ DeepSeek Harness 的微信通道插件。把个人微信（ClawBot / iLink）接
 
 本插件不自己扫码，复用 Hermes weixin 适配器保存的凭据（`~/.hermes/weixin/accounts/<account_id>.json`）。原因：ClawBot 一个微信用户只允许一个 bot 身份，第二次配对会顶掉第一次。
 
+显式设置 `HERMES_HOME` 时只查该目录。否则先查 `~/.hermes`，再查 `$DSH_HOME/hermes-data`（默认 `~/.dsh/hermes-data`）。指定账号找不到时不会切换到其他账号。
+
 没有凭据就先跑一次 `hermes gateway setup`，选 `WeChat (ilink / ClawBot)` 扫码。
 
 ## 安装
 
-插件是标准 DSH bundle，用 `dsh plugin add` 装：
+0.2.0 已在 DSH 0.4.0-rc.2 和 0.3.0-rc.5 上验证。桌面版请从下方自定义插件市场安装「微信 ClawBot 通道」。同一微信账号只在一个 DSH 实例启用轮询。
+
+Git 发布包含编译好的 `lib/`。Web 版也可从本地仓库安装：
 
 ```bash
-npm run build
-dsh plugin --profile web add /绝对路径/dsh-weixin
-```
-
-`dsh` 不是全局命令时用安装目录的入口：
-
-```bash
-node /Users/cxyxl/Documents/workspace/deepseek-harness/apps/cli/lib/bin.js \
-  plugin --profile web add /Users/cxyxl/Documents/personal-agent/dsh-weixin
+dsh plugin --profile web add "$PWD"
 ```
 
 装完它会出现在 **Plugins → 已安装** 里（bundle 列表），可开关。卸载：
@@ -127,7 +123,7 @@ npm publish --access public --registry https://registry.npmjs.org
 https://raw.githubusercontent.com/cxyxlxdm/dsh-weixin/main/plugin-index.json
 ```
 
-在 **Plugins → Custom plugin indexes** 里加这个 URL，Discover 页就会出现「微信 ClawBot 通道」；索引里的版本指向 git 源并钉死 commit，所以不依赖 npm 发布也能装。每次发版更新索引里的 `commit` 和时间戳。
+在 **Plugins → Custom plugin indexes** 里加这个 URL，Discover 页就会出现「微信 ClawBot 通道」；0.2.0 使用固定提交的 Git 源，旧版 0.1.1 仍从 npm 安装。
 
 ## 排障
 

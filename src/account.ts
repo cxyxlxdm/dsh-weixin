@@ -15,10 +15,6 @@ export interface IlinkAccount {
   saved_at?: string
 }
 
-function hermesHome(): string {
-  return process.env['HERMES_HOME'] || join(homedir(), '.hermes')
-}
-
 async function readAccount(path: string): Promise<IlinkAccount | undefined> {
   try {
     return JSON.parse(await readFile(path, 'utf8')) as IlinkAccount
@@ -39,7 +35,17 @@ async function readAccount(path: string): Promise<IlinkAccount | undefined> {
  * @returns the saved login, or undefined when the machine has never paired.
  */
 export async function discoverAccount(accountId?: string): Promise<IlinkAccount | undefined> {
-  const accountDir = join(hermesHome(), 'weixin', 'accounts')
+  const wanted = accountId || process.env['WEIXIN_ACCOUNT_ID']
+  const explicit = process.env['HERMES_HOME']
+  if (explicit) return findAccount(explicit, wanted)
+  const primary = await findAccount(join(homedir(), '.hermes'), wanted)
+  if (primary) return primary
+  const home = process.env['DSH_HOME'] || join(homedir(), '.dsh')
+  return findAccount(join(home, 'hermes-data'), wanted)
+}
+
+async function findAccount(home: string, wanted?: string): Promise<IlinkAccount | undefined> {
+  const accountDir = join(home, 'weixin', 'accounts')
   let names: string[]
   try {
     names = await readdir(accountDir)
@@ -57,11 +63,7 @@ export async function discoverAccount(accountId?: string): Promise<IlinkAccount 
   }
   if (candidates.length === 0) return undefined
 
-  const wanted = accountId || process.env['WEIXIN_ACCOUNT_ID']
-  if (wanted) {
-    const exact = candidates.find(candidate => candidate.account_id === wanted)
-    if (exact) return exact
-  }
+  if (wanted) return candidates.find(candidate => candidate.account_id === wanted)
   candidates.sort((left, right) => String(right.saved_at ?? '').localeCompare(String(left.saved_at ?? '')))
   return candidates[0]
 }
