@@ -59,6 +59,18 @@
       },
       "versions": [
         {
+          "version": "0.2.0",
+          "publishTimestamp": 1798559024,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/cxyxlxdm/dsh-weixin.git",
+            "commit": "f7f62446fd2f234a4ca12c34ed009f190d12a1d1"
+          },
+          "engines": {
+            "dsh": ">=0.3.0-rc.5 <0.5.0"
+          }
+        },
+        {
           "version": "0.1.1",
           "publishTimestamp": 1794582075,
           "source": {
